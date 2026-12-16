@@ -3,23 +3,51 @@ import { getOrdered } from '../lib/content';
 import VideoCard from './VideoCard.astro';
 
 const reels = await getOrdered('showreels');
+// With an odd number of reels the first (strongest) spans the full width,
+// so the grid never ends on a lonely half-width card.
+const leadSpans = reels.length % 2 === 1;
 ---
 
-<section id="showreels" class="section">
+<section id="showreels" class="section reels">
   <div class="wrap">
-    <h2 class="section-title">Showreels</h2>
-    <div class="grid">
+    <header class="section-head">
+      <span class="index">01</span>
+      <h2>Showreels</h2>
+    </header>
+    <div class:list={['grid', { 'lead-spans': leadSpans }]}>
       {reels.map(({ data }) => (
-        <VideoCard featured title={data.title} previewMp4={data.previewMp4} poster={data.poster} embedUrl={data.embedUrl} />
+        <VideoCard
+          featured
+          label="Showreel"
+          title={data.title}
+          previewMp4={data.previewMp4}
+          poster={data.poster}
+          embedUrl={data.embedUrl}
+        />
       ))}
     </div>
   </div>
 </section>
 
 <style>
+  /* A raised band so the reels read as the headline, apart from the library. */
+  .reels {
+    background: var(--surface-1);
+    border-block: 1px solid var(--line);
+  }
+  .reels .section-head {
+    border-top-color: var(--line-strong);
+  }
   .grid {
     display: grid;
-    gap: 2rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+  }
+  @media (min-width: 52rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .lead-spans > :global(:first-child) {
+      grid-column: 1 / -1;
+    }
   }
 </style>

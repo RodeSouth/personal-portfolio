@@ -3,26 +3,43 @@
 ---
 
 <section id="about" class="section">
-  <div class="wrap prose">
-    <h2 class="section-title">About</h2>
-    <p>
-      I'm a filmmaker, video editor and camera operator who shoots and edits work end to end — from
-      planning and camera through to the final cut, colour and sound.
-    </p>
-    <p>
-      Right now my focus is on paid editing work, alongside filmmaking, cinematography and camera
-      operating for brands, artists and independent productions.
-    </p>
+  <div class="wrap">
+    <header class="section-head">
+      <span class="index">03</span>
+      <h2>About</h2>
+    </header>
+    <div class="about">
+      <p class="lead">
+        I shoot and edit work end to end — from planning and camera through to the final cut,
+        colour and sound.
+      </p>
+      <p class="body">
+        Right now my focus is on paid editing work, alongside filmmaking, cinematography and
+        camera operating for brands, artists and independent productions.
+      </p>
+    </div>
   </div>
 </section>
 
 <style>
-  .prose {
-    max-width: 42rem;
-    margin-left: 0;
+  .about {
+    display: grid;
+    gap: var(--space-m) var(--space-l);
+    max-width: 62rem;
   }
-  .prose p {
-    margin: 0 0 1rem;
-    font-size: 1.05rem;
+  @media (min-width: 48rem) {
+    .about {
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+    }
+  }
+  .lead {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    line-height: 1.3;
+  }
+  .body {
+    color: var(--text-2);
+    max-width: 34rem;
   }
 </style>

@@ -10,37 +10,73 @@ const socials = [
 
 <section id="contact" class="section">
   <div class="wrap">
-    <h2 class="section-title">Contact</h2>
+    <header class="section-head">
+      <span class="index">04</span>
+      <h2>Contact</h2>
+    </header>
     <p class="lead">Available for editing, filmmaking and camera work.</p>
-    <p><a class="email" href={`mailto:${email}`}>{email}</a></p>
+    <a class="email" href={`mailto:${email}`}>{email}</a>
     <ul class="socials">
       {socials.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
     </ul>
   </div>
 </section>
 
-<footer class="wrap footer">
-  <small>© {new Date().getFullYear()} FASCO EDITING · FILMMAKING</small>
+<footer class="footer">
+  <div class="wrap">
+    <small>© {new Date().getFullYear()} FASCO EDITING · FILMMAKING</small>
+    <a href="#top">Back to top ↑</a>
+  </div>
 </footer>
 
 <style>
   .lead {
-    font-size: 1.15rem;
-    margin: 0 0 0.5rem;
+    color: var(--text-2);
+    margin-bottom: var(--space-s);
   }
   .email {
-    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    display: inline-block;
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
   }
   .socials {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: var(--space-m);
     list-style: none;
     padding: 0;
-    margin: 1.5rem 0 0;
+    margin: var(--space-l) 0 0;
+  }
+  .socials a {
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .socials a:hover {
+    color: var(--text);
   }
   .footer {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-m) var(--space-l);
+    font-size: var(--step--1);
+    color: var(--text-3);
+  }
+  .footer .wrap {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    flex-wrap: wrap;
+  }
+  .footer a {
+    color: var(--text-3);
+    text-decoration: none;
+  }
+  .footer a:hover {
+    color: var(--text);
   }
 </style>

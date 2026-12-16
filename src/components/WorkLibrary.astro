@@ -4,26 +4,43 @@ import { getOrdered } from '../lib/content';
 import VideoCard from './VideoCard.astro';
 
 const projects = await getOrdered('projects');
-const filters = ['All', ...CATEGORIES];
+const filters = [
+  { name: 'All', count: projects.length },
+  ...CATEGORIES.map((c) => ({ name: c, count: projects.filter((p) => p.data.category === c).length })),
+];
 ---
 
 <section id="work" class="section">
   <div class="wrap">
-    <h2 class="section-title">Work Library</h2>
+    <header class="section-head">
+      <span class="index">02</span>
+      <h2>Work Library</h2>
+    </header>
 
-    <!-- Hidden until JS runs: without JS every project simply shows. -->
-    <div class="filters" role="group" aria-label="Filter by category" data-filters hidden>
-      {filters.map((f, i) => (
-        <button type="button" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>
-      ))}
+    <!-- Shown only when JS runs (the `js` class is set before first paint, so
+         it never pops in). Without JS every project simply shows. -->
+    <div class="filter-bar" data-filters>
+      <div class="filters" role="group" aria-label="Filter by category">
+        {filters.map((f, i) => (
+          <button type="button" data-filter={f.name} aria-pressed={i === 0 ? 'true' : 'false'} disabled={f.count === 0}>
+            {f.name}
+            <span class="count">{f.count}</span>
+          </button>
+        ))}
+      </div>
     </div>
 
     <ol class="grid" data-library>
       {projects.map(({ data }) => (
         <li data-category={data.category}>
-          <VideoCard title={data.title} previewMp4={data.previewMp4} poster={data.poster} embedUrl={data.embedUrl} category={data.category}>
-            <p class="category">{data.category}</p>
-            <p class="credits">{data.role} <span aria-hidden="true">·</span><span class="visually-hidden">,</span> {data.clientOrType}</p>
+          <VideoCard
+            label={data.category}
+            title={data.title}
+            previewMp4={data.previewMp4}
+            poster={data.poster}
+            embedUrl={data.embedUrl}
+          >
+            <p>{data.role} <span aria-hidden="true">·</span><span class="visually-hidden">,</span> {data.clientOrType}</p>
           </VideoCard>
         </li>
       ))}
@@ -33,80 +50,165 @@ const filters = ['All', ...CATEGORIES];
 </section>
 
 <style>
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
+  .filter-bar {
+    display: none;
   }
+  :global(.js) .filter-bar {
+    display: block;
+    /* Stays under the nav while browsing, so switching category never
+       requires scrolling back up. */
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 10;
+    margin-inline: -0.5rem;
+    padding: 0.75rem 0.5rem;
+    margin-bottom: var(--space-l);
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .filters {
+    position: relative; /* offsetLeft of buttons is measured from here */
+    display: flex;
+    gap: 0.5rem;
+    /* One scrollable row on narrow screens instead of wrapping to an
+       uneven height. */
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  @media (min-width: 48rem) {
+    .filters {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+
   .filters button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     font: inherit;
-    font-size: 0.85rem;
-    color: var(--muted);
-    background: transparent;
+    font-size: var(--step--1);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--text-2);
+    background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 999px;
-    padding: 0.35rem 0.9rem;
+    padding: 0.5rem 0.9rem 0.5rem 1rem;
     cursor: pointer;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      transform 0.1s var(--ease);
   }
-  .filters button:hover {
+  .filters button:hover:not([aria-pressed='true']):not(:disabled) {
     color: var(--text);
+    border-color: var(--line-strong);
+    background: #202020;
+  }
+  .filters button:active:not(:disabled) {
+    transform: translateY(1px);
   }
   .filters button[aria-pressed='true'] {
-    color: var(--bg);
+    color: var(--accent-ink);
     background: var(--accent);
     border-color: var(--accent);
+    font-weight: 600;
   }
+  .filters button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85em;
+    min-width: 1.5em;
+    padding: 0.05em 0.4em;
+    border-radius: 999px;
+    text-align: center;
+    color: var(--text-3);
+    background: rgb(255 255 255 / 0.05);
+  }
+  [aria-pressed='true'] .count {
+    color: var(--accent-ink);
+    background: rgb(0 0 0 / 0.12);
+  }
+
   .grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 2rem 1.5rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
   }
   .grid li[hidden] {
     display: none;
   }
-  .category {
-    margin: 0.15rem 0 0;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
+  .grid li.reveal {
+    animation: reveal 0.35s var(--ease) both;
   }
-  .credits {
-    margin: 0.15rem 0 0;
-    font-size: 0.9rem;
-    color: var(--muted);
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .grid li.reveal {
+      animation: none;
+    }
+  }
+
   .empty {
-    color: var(--muted);
+    color: var(--text-3);
   }
 </style>
 
 <script>
-  // Filtering only toggles `hidden` on existing items, so the server-rendered
+  // Filtering only toggles `hidden` on the server-rendered items, so the
   // manual order is never changed.
   const bar = document.querySelector<HTMLElement>('[data-filters]');
-  const items = document.querySelectorAll<HTMLElement>('[data-library] > li');
+  const list = document.querySelector<HTMLElement>('[data-library]');
+  const items = list ? [...list.querySelectorAll<HTMLElement>(':scope > li')] : [];
   const empty = document.querySelector<HTMLElement>('[data-empty]');
 
-  if (bar) {
-    bar.hidden = false;
-    bar.addEventListener('click', (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-filter]');
-      if (!btn) return;
-      const f = btn.dataset.filter;
+  bar?.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-filter]');
+    if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    const f = btn.dataset.filter;
 
-      bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
 
-      let shown = 0;
-      items.forEach((li) => {
-        li.hidden = f !== 'All' && li.dataset.category !== f;
-        if (!li.hidden) shown++;
+    // Narrow screens: the row scrolls sideways, so keep the chosen button fully visible.
+    const row = btn.parentElement!;
+    if (row.scrollWidth > row.clientWidth) {
+      // Instant: a smooth scroll here gets cancelled by the page scroll below.
+      row.scrollLeft = btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2;
+    }
+
+    let shown = 0;
+    for (const li of items) {
+      const show = f === 'All' || li.dataset.category === f;
+      li.hidden = !show;
+      li.classList.toggle('reveal', show);
+      if (show) shown++;
+    }
+    if (empty) empty.hidden = shown > 0;
+
+    // If the bar is stuck (we're scrolled into the grid), bring the first
+    // result into view instead of leaving the user in a now-shorter page.
+    const barTop = bar.getBoundingClientRect().top;
+    const listTop = list!.getBoundingClientRect().top;
+    if (listTop < barTop + bar.offsetHeight) {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollBy({
+        top: listTop - (barTop + bar.offsetHeight) - 16,
+        behavior: reduce ? 'auto' : 'smooth',
       });
-      if (empty) empty.hidden = shown > 0;
-    });
-  }
+    }
+  });
 </script>
