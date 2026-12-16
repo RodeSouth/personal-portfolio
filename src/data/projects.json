@@ -1,0 +1,112 @@
+[
+  {
+    "id": "placeholder-01",
+    "order": 1,
+    "title": "Placeholder Project 1",
+    "category": "Commercial & Brand",
+    "role": "Editor",
+    "clientOrType": "Placeholder Artist",
+    "previewMp4": "/media/previews/placeholder-01.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://www.youtube-nocookie.com/embed/PLACEHOLDER01"
+  },
+  {
+    "id": "placeholder-02",
+    "order": 2,
+    "title": "Placeholder Project 2",
+    "category": "Music Videos",
+    "role": "Camera Operator",
+    "clientOrType": "Placeholder Brand",
+    "previewMp4": "/media/previews/placeholder-02.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://player.vimeo.com/video/000000002"
+  },
+  {
+    "id": "placeholder-03",
+    "order": 3,
+    "title": "Placeholder Project 3",
+    "category": "Short-Form & Social",
+    "role": "Director / DP / Editor",
+    "clientOrType": "Placeholder Client",
+    "previewMp4": "/media/previews/placeholder-03.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://www.youtube-nocookie.com/embed/PLACEHOLDER03"
+  },
+  {
+    "id": "placeholder-04",
+    "order": 4,
+    "title": "Placeholder Project 4",
+    "category": "Narrative & Short Films",
+    "role": "Director / Editor",
+    "clientOrType": "Placeholder Artist",
+    "previewMp4": "/media/previews/placeholder-04.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://player.vimeo.com/video/000000004"
+  },
+  {
+    "id": "placeholder-05",
+    "order": 5,
+    "title": "Placeholder Project 5",
+    "category": "Visual Studies & Personal",
+    "role": "Editor",
+    "clientOrType": "Personal",
+    "previewMp4": "/media/previews/placeholder-05.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://www.youtube-nocookie.com/embed/PLACEHOLDER05"
+  },
+  {
+    "id": "placeholder-06",
+    "order": 6,
+    "title": "Placeholder Project 6",
+    "category": "Commercial & Brand",
+    "role": "Camera Operator",
+    "clientOrType": "Placeholder Client",
+    "previewMp4": "/media/previews/placeholder-06.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://player.vimeo.com/video/000000006"
+  },
+  {
+    "id": "placeholder-07",
+    "order": 7,
+    "title": "Placeholder Project 7",
+    "category": "Music Videos",
+    "role": "Director / DP / Editor",
+    "clientOrType": "Placeholder Artist",
+    "previewMp4": "/media/previews/placeholder-07.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://www.youtube-nocookie.com/embed/PLACEHOLDER07"
+  },
+  {
+    "id": "placeholder-08",
+    "order": 8,
+    "title": "Placeholder Project 8",
+    "category": "Short-Form & Social",
+    "role": "Director / Editor",
+    "clientOrType": "Placeholder Brand",
+    "previewMp4": "/media/previews/placeholder-08.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://player.vimeo.com/video/000000008"
+  },
+  {
+    "id": "placeholder-09",
+    "order": 9,
+    "title": "Placeholder Project 9",
+    "category": "Narrative & Short Films",
+    "role": "Editor",
+    "clientOrType": "Placeholder Client",
+    "previewMp4": "/media/previews/placeholder-09.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://www.youtube-nocookie.com/embed/PLACEHOLDER09"
+  },
+  {
+    "id": "placeholder-10",
+    "order": 10,
+    "title": "Placeholder Project 10",
+    "category": "Visual Studies & Personal",
+    "role": "Camera Operator",
+    "clientOrType": "Personal",
+    "previewMp4": "/media/previews/placeholder-10.mp4",
+    "poster": "/media/posters/placeholder.svg",
+    "embedUrl": "https://player.vimeo.com/video/000000010"
+  }
+]
