@@ -1,0 +1,25 @@
+---
+import { getOrdered } from '../lib/content';
+import VideoCard from './VideoCard.astro';
+
+const reels = await getOrdered('showreels');
+---
+
+<section id="showreels" class="section">
+  <div class="wrap">
+    <h2 class="section-title">Showreels</h2>
+    <div class="grid">
+      {reels.map(({ data }) => (
+        <VideoCard featured title={data.title} previewMp4={data.previewMp4} poster={data.poster} embedUrl={data.embedUrl} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  }
+</style>

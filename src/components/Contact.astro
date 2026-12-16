@@ -1,0 +1,46 @@
+---
+// Placeholders: replace before launch.
+const email = 'hello@example.com';
+const socials = [
+  { label: 'Instagram', href: 'https://instagram.com/' },
+  { label: 'Vimeo', href: 'https://vimeo.com/' },
+  { label: 'YouTube', href: 'https://youtube.com/' },
+];
+---
+
+<section id="contact" class="section">
+  <div class="wrap">
+    <h2 class="section-title">Contact</h2>
+    <p class="lead">Available for editing, filmmaking and camera work.</p>
+    <p><a class="email" href={`mailto:${email}`}>{email}</a></p>
+    <ul class="socials">
+      {socials.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
+    </ul>
+  </div>
+</section>
+
+<footer class="wrap footer">
+  <small>© {new Date().getFullYear()} FASCO EDITING · FILMMAKING</small>
+</footer>
+
+<style>
+  .lead {
+    font-size: 1.15rem;
+    margin: 0 0 0.5rem;
+  }
+  .email {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+  }
+  .socials {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+  .footer {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+/**
+ * A video card: muted looping MP4 preview (poster as fallback) that swaps in
+ * the full YouTube/Vimeo player only when clicked. Nothing from YouTube/Vimeo
+ * loads until then.
+ */
+interface Props {
+  title: string;
+  previewMp4: string;
+  poster: string;
+  embedUrl: string;
+  /** Used by the library filter. */
+  category?: string;
+  /** Wider layout for showreels. */
+  featured?: boolean;
+}
+
+const { title, previewMp4, poster, embedUrl, category, featured = false } = Astro.props;
+---
+
+<article class:list={['card', { featured }]} data-category={category}>
+  <div class="frame" data-player>
+    <button type="button" class="play" data-embed={embedUrl} data-title={title}>
+      <video muted loop playsinline preload="none" poster={poster} aria-hidden="true" data-preview>
+        <source src={previewMp4} type="video/mp4" />
+      </video>
+      <span class="play-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Play {title}</span>
+    </button>
+  </div>
+  <div class="meta">
+    <h3>{title}</h3>
+    <slot />
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .play {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+  .play:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  video,
+  .frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+    display: block;
+  }
+  .play-icon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.5);
+    opacity: 0.85;
+    transition: opacity 0.2s, scale 0.2s;
+  }
+  .play-icon::after {
+    content: '';
+    position: absolute;
+    left: 54%;
+    top: 50%;
+    translate: -50% -50%;
+    border-style: solid;
+    border-width: 0.6rem 0 0.6rem 1rem;
+    border-color: transparent transparent transparent #fff;
+  }
+  .play:hover .play-icon,
+  .play:focus-visible .play-icon {
+    opacity: 1;
+    scale: 1.08;
+  }
+  .meta h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .featured .meta h3 {
+    font-size: 1.25rem;
+  }
+</style>
+
+<script>
+  // Bundled once by Astro, however many cards are on the page.
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Play previews only while visible; preload="none" means off-screen
+  // previews download nothing. With reduced motion, posters stay still.
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (items) => {
+        for (const { target, isIntersecting } of items) {
+          const v = target as HTMLVideoElement;
+          if (isIntersecting) v.play().catch(() => {}); // missing file → poster stays
+          else v.pause();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    document.querySelectorAll<HTMLVideoElement>('video[data-preview]').forEach((v) => io.observe(v));
+  }
+
+  // Click → replace the preview with the real player.
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-embed]');
+    if (!btn) return;
+
+    const url = new URL(btn.dataset.embed!);
+    url.searchParams.set('autoplay', '1');
+
+    const iframe = document.createElement('iframe');
+    iframe.src = url.href;
+    iframe.title = btn.dataset.title ?? 'Video player';
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    iframe.allowFullscreen = true;
+
+    btn.closest('[data-player]')!.replaceChildren(iframe);
+    iframe.focus();
+  });
+</script>

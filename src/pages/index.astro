@@ -1,8 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Showreels from '../components/Showreels.astro';
+import WorkLibrary from '../components/WorkLibrary.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
 ---
 
-<BaseLayout title="Home">
-  <h1>Hello, world</h1>
-  <p>This site is built with Astro.</p>
+<BaseLayout
+  title="FASCO EDITING · FILMMAKING — Stories, shaped through images."
+  description="Filmmaker, video editor and camera operator. Showreels and a library of commercial, music video, short-form, narrative and personal work."
+>
+  <SiteHeader />
+  <main>
+    <Showreels />
+    <WorkLibrary />
+    <About />
+    <Contact />
+  </main>
 </BaseLayout>

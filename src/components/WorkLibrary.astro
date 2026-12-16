@@ -1,0 +1,112 @@
+---
+import { CATEGORIES } from '../content.config';
+import { getOrdered } from '../lib/content';
+import VideoCard from './VideoCard.astro';
+
+const projects = await getOrdered('projects');
+const filters = ['All', ...CATEGORIES];
+---
+
+<section id="work" class="section">
+  <div class="wrap">
+    <h2 class="section-title">Work Library</h2>
+
+    <!-- Hidden until JS runs: without JS every project simply shows. -->
+    <div class="filters" role="group" aria-label="Filter by category" data-filters hidden>
+      {filters.map((f, i) => (
+        <button type="button" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>
+      ))}
+    </div>
+
+    <ol class="grid" data-library>
+      {projects.map(({ data }) => (
+        <li data-category={data.category}>
+          <VideoCard title={data.title} previewMp4={data.previewMp4} poster={data.poster} embedUrl={data.embedUrl} category={data.category}>
+            <p class="category">{data.category}</p>
+            <p class="credits">{data.role} <span aria-hidden="true">·</span><span class="visually-hidden">,</span> {data.clientOrType}</p>
+          </VideoCard>
+        </li>
+      ))}
+    </ol>
+    <p class="empty" data-empty hidden>No projects in this category yet.</p>
+  </div>
+</section>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+  .filters button {
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+  }
+  .filters button:hover {
+    color: var(--text);
+  }
+  .filters button[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+  .grid li[hidden] {
+    display: none;
+  }
+  .category {
+    margin: 0.15rem 0 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .credits {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .empty {
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  // Filtering only toggles `hidden` on existing items, so the server-rendered
+  // manual order is never changed.
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const items = document.querySelectorAll<HTMLElement>('[data-library] > li');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  if (bar) {
+    bar.hidden = false;
+    bar.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-filter]');
+      if (!btn) return;
+      const f = btn.dataset.filter;
+
+      bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+      let shown = 0;
+      items.forEach((li) => {
+        li.hidden = f !== 'All' && li.dataset.category !== f;
+        if (!li.hidden) shown++;
+      });
+      if (empty) empty.hidden = shown > 0;
+    });
+  }
+</script>
