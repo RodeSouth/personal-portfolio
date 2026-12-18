@@ -17,13 +17,10 @@ const links = [
 </header>
 
 <section id="top" class="hero wrap">
+  <h1>MASON FASCO</h1>
   <p class="eyebrow positioning">
     Filmmaker <span aria-hidden="true">/</span> Video Editor <span aria-hidden="true">/</span> Camera Operator
   </p>
-  <h1>
-    FASCO EDITING<span class="sep" aria-hidden="true"> · </span><span class="visually-hidden">, </span><span class="sub">FILMMAKING</span>
-  </h1>
-  <p class="tagline">Stories, shaped through images.</p>
 </section>
 
 <style>
@@ -58,6 +55,7 @@ const links = [
   .nav ul a {
     font-size: var(--step--1);
     letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-2);
     text-decoration: none;
   }
@@ -68,31 +66,17 @@ const links = [
   .hero {
     padding-block: clamp(5rem, 4rem + 8vw, 10rem) var(--space-xl);
   }
-  .positioning {
-    margin-bottom: var(--space-m);
-  }
-  .positioning span {
-    color: var(--line-strong);
-    padding-inline: 0.35em;
-  }
   h1 {
     font-size: var(--step-3);
     font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1.02;
   }
-  .sep {
-    color: var(--accent);
-  }
-  .sub {
-    color: var(--text-3);
-    font-weight: 400;
-  }
-  .tagline {
+  .positioning {
     margin-top: var(--space-m);
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: var(--step-2);
-    color: var(--text-2);
+  }
+  .positioning span {
+    color: var(--line-strong);
+    padding-inline: 0.35em;
   }
 </style>
