@@ -34,13 +34,13 @@ const filters = [
       {projects.map(({ data }) => (
         <li data-category={data.category}>
           <VideoCard
-            label={data.category}
             title={data.title}
             previewMp4={data.previewMp4}
             poster={data.poster}
             embedUrl={data.embedUrl}
+            orientation={data.orientation}
           >
-            <p>{data.role} <span aria-hidden="true">·</span><span class="visually-hidden">,</span> {data.clientOrType}</p>
+            <p>{data.role}</p>
           </VideoCard>
         </li>
       ))}
@@ -138,13 +138,35 @@ const filters = [
     background: rgb(0 0 0 / 0.12);
   }
 
+  /*
+   * Masonry. Cards keep their natural shape (16:9 or 9:16), so heights differ.
+   * Without JS this is a plain grid (rows as tall as their tallest card). Once
+   * the script has measured the cards it switches to 1px rows and gives each
+   * item a row-span equal to its height; the browser's normal grid
+   * auto-placement then puts every item, in DOM order, into the first free
+   * slot, which is the shortest column. DOM order is never changed, so Tab
+   * order always equals the manual ranking.
+   */
   .grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: var(--space-l) var(--space-m);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+  }
+  .grid[data-masonry] {
+    grid-auto-rows: 1px;
+    row-gap: 0; /* the vertical gap lives in each item's padding, so it is part of its measured span */
+  }
+  .grid[data-masonry] > li {
+    padding-bottom: var(--space-l);
   }
   .grid li[hidden] {
     display: none;
@@ -176,6 +198,30 @@ const filters = [
   const items = list ? [...list.querySelectorAll<HTMLElement>(':scope > li')] : [];
   const empty = document.querySelector<HTMLElement>('[data-empty]');
 
+  // Masonry: give each visible item a row-span equal to its own height (rows
+  // are 1px). Items are align-self:start, so their height does not depend on
+  // the span, and setting it cannot trigger a resize loop.
+  let queued = false;
+  function layout() {
+    queued = false;
+    for (const li of items) {
+      if (li.hidden) continue;
+      li.style.gridRowEnd = `span ${Math.ceil(li.getBoundingClientRect().height)}`;
+    }
+  }
+  function queueLayout() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(layout);
+  }
+  if (list) {
+    list.dataset.masonry = '';
+    layout(); // same task as the attribute, so the plain grid is never painted with 1px rows
+    // Card heights change with column width (aspect-ratio) and text wrapping.
+    const ro = new ResizeObserver(queueLayout);
+    items.forEach((li) => ro.observe(li));
+  }
+
   bar?.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-filter]');
     if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
@@ -198,6 +244,7 @@ const filters = [
       if (show) shown++;
     }
     if (empty) empty.hidden = shown > 0;
+    layout(); // measure items that were hidden; the grid re-flows the rest itself
 
     // If the bar is stuck (we're scrolled into the grid), bring the first
     // result into view instead of leaving the user in a now-shorter page.

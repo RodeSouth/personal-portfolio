@@ -2,32 +2,36 @@
 import { getOrdered } from '../lib/content';
 import VideoCard from './VideoCard.astro';
 
+// Unpublished/placeholder reels are already filtered out by getOrdered().
 const reels = await getOrdered('showreels');
-// With an odd number of reels the first (strongest) spans the full width,
-// so the grid never ends on a lonely half-width card.
-const leadSpans = reels.length % 2 === 1;
 ---
 
-<section id="showreels" class="section reels">
-  <div class="wrap">
-    <header class="section-head">
-      <span class="index">01</span>
-      <h2>Showreels</h2>
-    </header>
-    <div class:list={['grid', { 'lead-spans': leadSpans }]}>
-      {reels.map(({ data }) => (
-        <VideoCard
-          featured
-          label="Showreel"
-          title={data.title}
-          previewMp4={data.previewMp4}
-          poster={data.poster}
-          embedUrl={data.embedUrl}
-        />
-      ))}
+{reels.length > 0 && (
+  <section id="showreels" class="section reels">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="index">01</span>
+        <h2>Showreels</h2>
+      </header>
+      <!-- Centred, wrapping row: one reel sits in the middle with no empty
+           slot beside it, and each reel keeps its own orientation. -->
+      <div class="row" data-count={reels.length}>
+        {reels.map(({ data }) => (
+          <div class="reel" data-orientation={data.orientation}>
+            <VideoCard
+              featured
+              title={data.title}
+              previewMp4={data.previewMp4}
+              poster={data.poster}
+              embedUrl={data.embedUrl}
+              orientation={data.orientation}
+            />
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+)}
 
 <style>
   /* A raised band so the reels read as the headline, apart from the library. */
@@ -38,16 +42,25 @@ const leadSpans = reels.length % 2 === 1;
   .reels .section-head {
     border-top-color: var(--line-strong);
   }
-  .grid {
-    display: grid;
-    gap: var(--space-l) var(--space-m);
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-l) var(--space-l);
   }
-  @media (min-width: 52rem) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .lead-spans > :global(:first-child) {
-      grid-column: 1 / -1;
-    }
+  .reel {
+    width: 100%;
+  }
+  /* Widths follow the footage: a 9:16 reel is a narrow column, never a
+     16:9 box with side bars. */
+  .reel[data-orientation='vertical'] {
+    width: min(100%, 20rem);
+  }
+  .reel[data-orientation='landscape'] {
+    width: min(100%, 34rem);
+  }
+  .row[data-count='1'] .reel[data-orientation='landscape'] {
+    width: min(100%, 56rem);
   }
 </style>

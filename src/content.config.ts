@@ -25,6 +25,10 @@ const embedUrl = z
     'embedUrl must be a YouTube (youtube[-nocookie].com/embed/...) or Vimeo (player.vimeo.com/video/...) URL',
   );
 
+/** Shape of the footage. Omit for landscape (16:9); set "vertical" for 9:16. */
+export const ORIENTATIONS = ['landscape', 'vertical'] as const;
+export type Orientation = (typeof ORIENTATIONS)[number];
+
 /** Fields every card needs. */
 const media = {
   title: z.string().min(1),
@@ -35,6 +39,10 @@ const media = {
   /** Still shown before the preview loads, and if it fails. */
   poster: publicPath(/\.(jpe?g|png|webp|avif|svg)$/i),
   embedUrl,
+  /** Optional in the JSON; always present (defaulted) in the typed data. */
+  orientation: z.enum(ORIENTATIONS).default('landscape'),
+  /** Set false to keep an unfinished/placeholder entry out of the site. */
+  published: z.boolean().default(true),
 };
 
 const showreels = defineCollection({

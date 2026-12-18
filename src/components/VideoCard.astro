@@ -4,24 +4,35 @@
  * the full YouTube/Vimeo player only when clicked. Nothing from YouTube/Vimeo
  * loads until then. The 16:9 frame has a fixed aspect ratio, so swapping the
  * preview for the player never changes the card's size.
+ *
+ * The frame takes the footage's own shape (16:9 landscape, 9:16 vertical),
+ * so previews fill it edge to edge with no bars. Cards therefore have
+ * different heights; the work grid is a masonry layout that copes with that.
+ *
+ * Playback: everything opens in a shared <dialog> sized to the footage,
+ * except featured landscape cards (showreels), which are wide enough to
+ * play inline.
  */
+import type { Orientation } from '../content.config';
+
 interface Props {
   title: string;
   previewMp4: string;
   poster: string;
   embedUrl: string;
-  /** Small label above the title, e.g. the category or "Showreel". */
-  label?: string;
+  orientation?: Orientation;
   /** Larger treatment for showreels. */
   featured?: boolean;
 }
 
-const { title, previewMp4, poster, embedUrl, label, featured = false } = Astro.props;
+const { title, previewMp4, poster, embedUrl, orientation = 'landscape', featured = false } = Astro.props;
+// Small landscape cards in the grid would make a tiny inline player.
+const inline = featured && orientation === 'landscape';
 ---
 
 <article class:list={['card', { featured }]}>
-  <div class="frame" data-player>
-    <button type="button" class="play" data-embed={embedUrl} data-title={title}>
+  <div class="frame" data-player data-orientation={orientation}>
+    <button type="button" class="play" data-embed={embedUrl} data-title={title} data-orientation={orientation} data-inline={inline ? '' : undefined}>
       <video muted loop playsinline preload="none" poster={poster} aria-hidden="true" data-preview>
         <source src={previewMp4} type="video/mp4" />
       </video>
@@ -34,7 +45,6 @@ const { title, previewMp4, poster, embedUrl, label, featured = false } = Astro.p
     </button>
   </div>
   <div class="meta">
-    {label && <p class="eyebrow label">{label}</p>}
     <h3>{title}</h3>
     <slot />
   </div>
@@ -56,6 +66,10 @@ const { title, previewMp4, poster, embedUrl, label, featured = false } = Astro.p
     /* Inner hairline so dark posters keep an edge against the dark page. */
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
     isolation: isolate;
+  }
+
+  .frame[data-orientation='vertical'] {
+    aspect-ratio: 9 / 16;
   }
 
   .play {
@@ -158,15 +172,12 @@ const { title, previewMp4, poster, embedUrl, label, featured = false } = Astro.p
     display: grid;
     gap: 0.3rem;
   }
-  .label {
-    color: var(--accent);
-  }
   h3 {
     font-size: var(--step-0);
     font-weight: 500;
     letter-spacing: 0.005em;
   }
-  .meta :global(p:not(.label)) {
+  .meta :global(p) {
     font-size: var(--step--1);
     color: var(--text-3);
   }
@@ -190,6 +201,69 @@ const { title, previewMp4, poster, embedUrl, label, featured = false } = Astro.p
   .featured h3 {
     font-size: var(--step-1);
   }
+
+  /* Player window for vertical videos (built by the script below, hence :global). */
+  :global(.player-dialog) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    max-width: none;
+    max-height: none;
+  }
+  :global(.player-dialog::backdrop) {
+    background: rgb(5 5 5 / 0.88);
+    backdrop-filter: blur(6px);
+  }
+  :global(.player-dialog .pd-frame) {
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--line-strong), 0 1.5rem 4rem rgb(0 0 0 / 0.7);
+  }
+  /* Vertical: as tall as the screen allows, but never wider than it. */
+  :global(.player-dialog .pd-frame[data-orientation='vertical']) {
+    height: min(88dvh, calc((100vw - 2rem) * 16 / 9));
+    aspect-ratio: 9 / 16;
+  }
+  /* Landscape: as wide as fits both the screen width and 88% of its height. */
+  :global(.player-dialog .pd-frame[data-orientation='landscape']) {
+    width: min(calc(100vw - 2rem), 72rem, calc(88dvh * 16 / 9));
+    aspect-ratio: 16 / 9;
+  }
+  :global(.player-dialog iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  :global(.player-dialog .pd-close) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    translate: 0 calc(-100% - 0.5rem);
+    font: inherit;
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    background: none;
+    border: 0;
+    padding: 0.25rem 0;
+    cursor: pointer;
+  }
+  :global(.player-dialog .pd-close:hover) {
+    color: var(--accent);
+  }
+  @media (max-height: 34rem) {
+    /* Short landscape phones: put Close inside the frame corner. */
+    :global(.player-dialog .pd-close) {
+      translate: 0;
+      padding: 0.5rem 0.75rem;
+      z-index: 1;
+      background: rgb(0 0 0 / 0.6);
+    }
+  }
 </style>
 
 <script>
@@ -212,22 +286,71 @@ const { title, previewMp4, poster, embedUrl, label, featured = false } = Astro.p
     document.querySelectorAll<HTMLVideoElement>('video[data-preview]').forEach((v) => io.observe(v));
   }
 
-  // Click → replace the preview with the real player, inside the same
-  // fixed-ratio frame, so nothing on the page moves.
+  // Click → open the real player: inline inside the same fixed-ratio frame
+  // (featured landscape), otherwise in the shared dialog. Either way the
+  // card keeps its size, so nothing on the page moves.
   document.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-embed]');
     if (!btn) return;
 
-    const url = new URL(btn.dataset.embed!);
-    url.searchParams.set('autoplay', '1');
+    const iframe = makePlayer(btn.dataset.embed!, btn.dataset.title ?? 'Video player');
 
+    if (!btn.hasAttribute('data-inline')) {
+      const { dialog, frame } = getDialog();
+      frame.dataset.orientation = btn.dataset.orientation;
+      frame.replaceChildren(iframe);
+      opener = btn;
+      dialog.showModal();
+      // Focus Close, not the player: keys pressed inside a YouTube/Vimeo
+      // iframe never reach this page, so Esc would stop working.
+      dialog.querySelector<HTMLElement>('.pd-close')!.focus();
+    } else {
+      btn.closest('[data-player]')!.replaceChildren(iframe);
+      iframe.focus();
+    }
+  });
+
+  function makePlayer(embed: string, title: string) {
+    const url = new URL(embed);
+    url.searchParams.set('autoplay', '1');
     const iframe = document.createElement('iframe');
     iframe.src = url.href;
-    iframe.title = btn.dataset.title ?? 'Video player';
+    iframe.title = title;
     iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     iframe.allowFullscreen = true;
+    // Match the embed's own (light) scheme so the browser doesn't paint a white
+    // box while it loads; the black frame behind shows through instead.
+    iframe.style.colorScheme = 'light';
+    return iframe;
+  }
 
-    btn.closest('[data-player]')!.replaceChildren(iframe);
-    iframe.focus();
-  });
+  // The card that opened the dialog, so focus can go back to it on close.
+  let opener: HTMLElement | undefined;
+  // One shared <dialog>, created the first time a video is opened.
+  let shared: { dialog: HTMLDialogElement; frame: HTMLElement } | undefined;
+  function getDialog() {
+    if (shared) return shared;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'player-dialog';
+    dialog.setAttribute('aria-label', 'Video player');
+    dialog.innerHTML = '<button type="button" class="pd-close">Close ✕</button><div class="pd-frame"></div>';
+    const frame = dialog.querySelector<HTMLElement>('.pd-frame')!;
+
+    dialog.querySelector('.pd-close')!.addEventListener('click', () => dialog.close());
+    // Click on the dimmed area outside the frame closes it too.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    // Removing the iframe stops playback. (Esc also fires "close".)
+    // "close" is dispatched asynchronously; if another video was opened in
+    // the meantime, leave it alone.
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      frame.replaceChildren();
+      opener?.focus();
+    });
+
+    document.body.append(dialog);
+    return (shared = { dialog, frame });
+  }
 </script>
